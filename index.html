@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>STANLEY — Personalized Laser Engraving</title>
+<meta name="description" content="Premium STANLEY tumblers, personalized with laser engraving — your name, monogram, or custom drawing on the cup." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Bebas+Neue&family=Montserrat:wght@400;600;800&family=Roboto+Mono:wght@400;600&family=Pacifico&family=Cinzel:wght@400;600;700&family=Lora:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg-1:#070912;
+    --bg-2:#0d1326;
+    --bg-3:#13182f;
+    --ink:#ece9df;
+    --muted:#9aa1b6;
+    --gold:#c9a96a;
+    --gold-2:#e8cf94;
+    --line:rgba(201,169,106,.18);
+    --card:rgba(255,255,255,.04);
+    --card-strong:rgba(255,255,255,.07);
+    --whatsapp:#25d366;
+    --whatsapp-dark:#128c4d;
+    --radius:18px;
+    --container:1200px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:var(--bg-1);
+    overflow-x:hidden;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Liquid background ---------- */
+  .bg{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(201,169,106,.10), transparent 60%),
+      radial-gradient(900px 600px at 0% 20%, rgba(45,80,160,.18), transparent 60%),
+      radial-gradient(1000px 800px at 50% 110%, rgba(80,40,140,.18), transparent 60%),
+      linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-1) 100%);
+  }
+  .bg::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size:3px 3px;
+    opacity:.25;
+    mix-blend-mode:screen;
+    pointer-events:none;
+  }
+  .liquid{
+    position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+    filter:blur(60px) saturate(120%);
+    opacity:.55;
+  }
+  .blob{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+  .blob.b1{width:42vw;height:42vw;left:-8vw;top:-10vw;background:radial-gradient(circle at 30% 30%,#3a5fbd,#13182f 60%);animation:float1 22s ease-in-out infinite}
+  .blob.b2{width:38vw;height:38vw;right:-10vw;top:10vw;background:radial-gradient(circle at 60% 40%,#7b4ec1,#0d1326 60%);animation:float2 28s ease-in-out infinite}
+  .blob.b3{width:46vw;height:46vw;left:20vw;bottom:-18vw;background:radial-gradient(circle at 50% 50%,#c9a96a,#13182f 65%);animation:float3 26s ease-in-out infinite;opacity:.6}
+  .blob.b4{width:30vw;height:30vw;right:15vw;bottom:5vw;background:radial-gradient(circle at 50% 50%,#1f8a8a,#0d1326 60%);animation:float1 30s ease-in-out infinite reverse}
+
+  @keyframes float1{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(6vw,-4vw) scale(1.08)}
+    66%{transform:translate(-4vw,6vw) scale(.95)}
+  }
+  @keyframes float2{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-7vw,5vw) scale(1.1)}
+  }
+  @keyframes float3{
+    0%,100%{transform:translate(0,0) scale(1)}
+    40%{transform:translate(5vw,-6vw) scale(1.05)}
+    80%{transform:translate(-6vw,3vw) scale(.92)}
+  }
+
+  /* gentle wave at bottom of hero */
+  .wave{
+    position:absolute;left:0;right:0;bottom:-1px;width:100%;height:120px;
+    pointer-events:none;
+  }
+  .wave path{fill:rgba(255,255,255,.02)}
+
+  /* ---------- Layout primitives ---------- */
+  .container{max-width:var(--container);margin:0 auto;padding:0 28px}
+  .eyebrow{
+    color:var(--gold);
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    font-size:12px;
+    font-weight:600;
+  }
+  h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:500;letter-spacing:.5px;margin:0}
+  h1{font-size:clamp(40px,6.4vw,84px);line-height:1.02}
+  h2{font-size:clamp(32px,4.4vw,56px);line-height:1.08}
+  h3{font-size:22px;line-height:1.2}
+  p{color:var(--muted)}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 26px;border-radius:999px;
+    font-weight:600;font-size:14px;letter-spacing:.06em;
+    text-decoration:none;text-transform:uppercase;cursor:pointer;
+    border:1px solid transparent;transition:transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-gold{
+    background:linear-gradient(135deg,var(--gold-2),var(--gold));
+    color:#1a1408;
+    box-shadow:0 12px 32px -12px rgba(201,169,106,.55);
+  }
+  .btn-gold:hover{box-shadow:0 18px 40px -10px rgba(201,169,106,.7);transform:translateY(-2px)}
+  .btn-ghost{
+    background:rgba(255,255,255,.03);
+    color:var(--ink);
+    border:1px solid var(--line);
+    backdrop-filter:blur(10px);
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.07);border-color:rgba(201,169,106,.4)}
+  .btn-wa{
+    background:var(--whatsapp);color:#04220f;
+    box-shadow:0 12px 32px -12px rgba(37,211,102,.55);
+  }
+  .btn-wa:hover{background:#1ebe5a;transform:translateY(-2px);box-shadow:0 18px 40px -10px rgba(37,211,102,.7)}
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:saturate(150%) blur(14px);
+    background:rgba(7,9,18,.55);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;max-width:var(--container);margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--gold-2),var(--gold));
+    color:#1a1408;display:grid;place-items:center;font-weight:800;
+    font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:1px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);
+  }
+  .brand-name{
+    font-family:'Cormorant Garamond',serif;font-size:24px;letter-spacing:.4em;
+    color:var(--ink);
+  }
+  .brand-name small{
+    display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--gold);margin-top:-4px;
+  }
+  nav.links{display:flex;gap:28px}
+  nav.links a{
+    color:var(--ink);opacity:.78;text-decoration:none;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+    transition:opacity .2s, color .2s;
+  }
+  nav.links a:hover{opacity:1;color:var(--gold-2)}
+  .nav-cta{display:flex;gap:10px;align-items:center}
+  .menu-toggle{display:none;background:transparent;border:none;color:var(--ink);font-size:22px;cursor:pointer}
+  @media (max-width:880px){
+    nav.links{display:none}
+    .menu-toggle{display:block}
+    .nav-cta .btn{padding:10px 16px;font-size:12px}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    padding:120px 0 80px;
+    display:flex;align-items:center;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;
+  }
+  .hero-copy .eyebrow{margin-bottom:18px;display:inline-block}
+  .hero-copy h1 span{color:var(--gold-2);font-style:italic}
+  .hero-copy p{font-size:18px;max-width:540px;margin:22px 0 36px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-meta{
+    display:flex;gap:36px;margin-top:48px;border-top:1px solid var(--line);padding-top:24px;flex-wrap:wrap;
+  }
+  .hero-meta div b{display:block;font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--gold-2);font-weight:600}
+  .hero-meta div span{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  .hero-art{
+    position:relative;display:grid;place-items:center;
+  }
+  .hero-art .glow{
+    position:absolute;width:120%;height:120%;left:-10%;top:-10%;
+    background:radial-gradient(closest-side,rgba(201,169,106,.18),transparent 70%);
+    filter:blur(20px);
+  }
+  .hero-art img{
+    position:relative;width:min(440px,80%);
+    filter:drop-shadow(0 50px 60px rgba(0,0,0,.65));
+    animation:hover 6s ease-in-out infinite;
+  }
+  @keyframes hover{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-14px)}
+  }
+  .hero-art::after{
+    content:"";position:absolute;left:50%;bottom:6%;width:55%;height:30px;
+    background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent 70%);
+    transform:translateX(-50%);filter:blur(8px);animation:shadow 6s ease-in-out infinite;
+  }
+  @keyframes shadow{
+    0%,100%{transform:translateX(-50%) scale(1);opacity:.6}
+    50%{transform:translateX(-50%) scale(.85);opacity:.45}
+  }
+
+  @media (max-width:880px){
+    .hero-grid{grid-template-columns:1fr;gap:30px;text-align:center}
+    .hero-cta{justify-content:center}
+    .hero-meta{justify-content:center}
+    .hero-copy p{margin-left:auto;margin-right:auto}
+  }
+
+  /* ---------- Sections ---------- */
+  section{position:relative;padding:110px 0}
+  .section-head{text-align:center;max-width:680px;margin:0 auto 60px}
+  .section-head .eyebrow{margin-bottom:14px;display:inline-block}
+  .section-head p{margin-top:14px}
+
+  /* Features */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .feature{
+    padding:36px 28px;border-radius:var(--radius);
+    background:var(--card);border:1px solid var(--line);
+    transition:transform .3s ease, border-color .3s ease, background .3s ease;
+  }
+  .feature:hover{transform:translateY(-6px);border-color:rgba(201,169,106,.4);background:var(--card-strong)}
+  .feature .icn{
+    width:54px;height:54px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(201,169,106,.18),rgba(201,169,106,.04));
+    color:var(--gold-2);margin-bottom:18px;
+    border:1px solid rgba(201,169,106,.25);
+  }
+  .feature h3{margin-bottom:8px}
+  .feature p{font-size:15px;margin:0}
+  @media (max-width:880px){.features{grid-template-columns:1fr}}
+
+  /* Customize */
+  .customize{position:relative}
+  .customize-wrap{
+    display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:50px;
+    backdrop-filter:blur(8px);
+  }
+  .preview{
+    position:relative;display:grid;place-items:center;min-height:480px;
+    border-radius:18px;
+    background:radial-gradient(closest-side,rgba(201,169,106,.10),transparent 70%);
+  }
+  .preview .cup-wrap{position:relative;width:min(380px,86%);user-select:none;touch-action:none}
+  .preview img.cup{width:100%;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));pointer-events:none}
+  .engrave{
+    position:absolute;left:50%;top:46%;
+    text-align:center;
+    color:rgba(40,30,15,.55);
+    font-family:'Cormorant Garamond',serif;
+    text-shadow:0 1px 0 rgba(255,255,255,.18);
+    max-width:60%;word-break:break-word;
+    transition:color .3s ease, font-family .2s ease;
+    cursor:grab;
+    padding:6px 10px;border-radius:8px;
+    border:1px dashed transparent;
+    line-height:1;
+  }
+  .engrave:hover, .engrave.editing{border-color:rgba(201,169,106,.45);background:rgba(201,169,106,.06)}
+  .engrave:active{cursor:grabbing}
+  .engrave .name{font-size:28px;letter-spacing:.05em;line-height:1}
+  .engrave .sub{font-size:11px;letter-spacing:.4em;text-transform:uppercase;margin-top:6px;opacity:.85}
+  .engrave-img{
+    position:absolute;left:50%;top:46%;
+    width:38%;max-height:160px;object-fit:contain;
+    opacity:.78;mix-blend-mode:multiply;
+    cursor:grab;display:none;
+    padding:4px;border-radius:8px;border:1px dashed transparent;
+  }
+  .engrave-img:hover, .engrave-img.editing{border-color:rgba(201,169,106,.45);background:rgba(201,169,106,.06)}
+  .engrave-img:active{cursor:grabbing}
+  .preview .hint{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+    opacity:.7;pointer-events:none;
+  }
+
+  /* Tabs */
+  .tabs{display:flex;gap:6px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .tab{
+    flex:1;padding:10px 12px;border-radius:9px;background:transparent;border:none;
+    color:var(--muted);font:inherit;font-size:12px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .tab.active{background:rgba(201,169,106,.15);color:var(--gold-2)}
+  .panel{display:none;flex-direction:column;gap:14px}
+  .panel.active{display:flex}
+
+  /* Slider */
+  .slider-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+  .slider-row label{margin:0}
+  .slider-row .val{font-size:12px;color:var(--gold-2);min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;
+    background:linear-gradient(90deg,var(--gold) var(--p,50%),rgba(255,255,255,.1) var(--p,50%));
+    border-radius:999px;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--gold-2);border:2px solid #1a1408;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;background:var(--gold-2);border:2px solid #1a1408;cursor:pointer;
+  }
+
+  /* Nudge pad */
+  .nudge{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;justify-content:center;margin:4px 0}
+  .nudge button{
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;cursor:pointer;font-size:14px;transition:background .15s,border-color .15s;
+  }
+  .nudge button:hover{background:rgba(201,169,106,.15);border-color:rgba(201,169,106,.4)}
+  .nudge button.center{background:rgba(201,169,106,.1);color:var(--gold-2);font-size:10px;letter-spacing:.1em}
+  .nudge .empty{visibility:hidden}
+
+  .font-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:220px;overflow-y:auto;padding-right:4px}
+  .font-grid::-webkit-scrollbar{width:6px}
+  .font-grid::-webkit-scrollbar-thumb{background:rgba(201,169,106,.3);border-radius:3px}
+  .font-opt{
+    padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);cursor:pointer;text-align:center;font-size:18px;
+    transition:border-color .2s,background .2s;
+  }
+  .font-opt:hover{border-color:rgba(201,169,106,.4);background:rgba(255,255,255,.05)}
+  .font-opt.active{border-color:var(--gold);background:rgba(201,169,106,.12);color:var(--gold-2)}
+
+  .toggle-row{display:flex;gap:8px;flex-wrap:wrap}
+  .toggle{
+    padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    transition:all .2s;
+  }
+  .toggle.active{border-color:var(--gold);color:var(--gold-2);background:rgba(201,169,106,.1)}
+
+  .form{display:flex;flex-direction:column;gap:18px}
+  .form .row{display:grid;grid-template-columns:1fr;gap:8px}
+  .form label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .form input[type=text], .form select, .form textarea{
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);padding:14px 16px;font:inherit;outline:none;
+    transition:border-color .2s, background .2s;
+  }
+  .form input[type=text]:focus, .form select:focus, .form textarea:focus{
+    border-color:var(--gold);background:rgba(255,255,255,.06)
+  }
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .sw{
+    width:38px;height:38px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;outline:1px solid var(--line);
+    transition:transform .2s, outline-color .2s;
+    position:relative;
+  }
+  .sw:hover{transform:scale(1.08)}
+  .sw.active{outline-color:var(--gold);outline-width:2px}
+  .sw[data-c="cream"]{background:#ece4d3}
+  .sw[data-c="black"]{background:#1c1c1c}
+  .sw[data-c="sage"]{background:#9bae9c}
+  .sw[data-c="lilac"]{background:#c69cc6}
+  .sw[data-c="pink"]{background:#efcfd6}
+  .sw[data-c="lblue"]{background:#a9c8df}
+  .sw[data-c="navy"]{background:#385a78}
+  .sw[data-c="frost"]{background:#dde0df}
+
+  .upload{
+    border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;
+    color:var(--muted);font-size:13px;cursor:pointer;background:rgba(255,255,255,.02);
+    transition:border-color .2s, background .2s;
+  }
+  .upload:hover{border-color:var(--gold);background:rgba(255,255,255,.04)}
+  .upload input{display:none}
+  .upload .file-name{display:block;color:var(--ink);margin-top:6px;font-size:12px;word-break:break-all}
+
+  .form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+
+  @media (max-width:980px){
+    .customize-wrap{grid-template-columns:1fr;padding:30px}
+    .preview{min-height:380px}
+  }
+
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .card{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    background:var(--card);border:1px solid var(--line);
+    transition:transform .35s ease, border-color .35s ease;
+    cursor:pointer;
+  }
+  .card:hover{transform:translateY(-6px);border-color:rgba(201,169,106,.5)}
+  .card .img{
+    aspect-ratio:1/1.1;display:grid;place-items:center;
+    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+    padding:18px;
+  }
+  .card .img img{max-width:80%;max-height:90%;filter:drop-shadow(0 20px 26px rgba(0,0,0,.45));transition:transform .5s ease}
+  .card:hover .img img{transform:scale(1.05)}
+  .card .meta{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
+  .card .meta b{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500}
+  .card .meta span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  @media (max-width:980px){.gallery{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:540px){.gallery{grid-template-columns:1fr}}
+
+  /* Process */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .step{
+    padding:32px 24px;border-radius:var(--radius);
+    background:var(--card);border:1px solid var(--line);
+    position:relative;
+  }
+  .step .num{
+    font-family:'Cormorant Garamond',serif;font-size:46px;color:var(--gold);
+    line-height:1;margin-bottom:10px;
+  }
+  .step h3{margin-bottom:8px;font-size:20px}
+  .step p{margin:0;font-size:14px}
+  @media (max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:540px){.steps{grid-template-columns:1fr}}
+
+  /* CTA banner */
+  .cta-banner{
+    position:relative;text-align:center;padding:80px 30px;
+    border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(900px 400px at 50% 0%,rgba(201,169,106,.18),transparent 60%),
+      linear-gradient(135deg,rgba(20,30,60,.6),rgba(50,20,70,.6));
+    border:1px solid var(--line);
+    backdrop-filter:blur(8px);
+  }
+  .cta-banner h2 span{color:var(--gold-2);font-style:italic}
+  .cta-banner p{max-width:560px;margin:14px auto 28px}
+  .cta-banner .btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  /* Footer */
+  footer{
+    border-top:1px solid var(--line);
+    padding:40px 0 24px;color:var(--muted);font-size:13px;
+  }
+  .foot{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--gold-2)}
+
+  /* Floating WhatsApp */
+  .fab{
+    position:fixed;right:22px;bottom:22px;z-index:60;
+    width:58px;height:58px;border-radius:50%;
+    background:var(--whatsapp);display:grid;place-items:center;
+    box-shadow:0 14px 30px -8px rgba(37,211,102,.55), 0 0 0 0 rgba(37,211,102,.45);
+    text-decoration:none;color:#fff;
+    animation:pulse 2.6s ease-out infinite;
+    transition:transform .25s ease;
+  }
+  .fab:hover{transform:scale(1.08)}
+  @keyframes pulse{
+    0%{box-shadow:0 14px 30px -8px rgba(37,211,102,.55), 0 0 0 0 rgba(37,211,102,.45)}
+    70%{box-shadow:0 14px 30px -8px rgba(37,211,102,.55), 0 0 0 22px rgba(37,211,102,0)}
+    100%{box-shadow:0 14px 30px -8px rgba(37,211,102,.55), 0 0 0 0 rgba(37,211,102,0)}
+  }
+
+  /* Reveal */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* Mobile menu */
+  .mobile-menu{
+    position:fixed;inset:0;background:rgba(7,9,18,.96);z-index:55;
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:30px;
+    backdrop-filter:blur(10px);
+  }
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{color:var(--ink);text-decoration:none;font-size:22px;letter-spacing:.25em;text-transform:uppercase}
+  .mobile-menu .close{position:absolute;top:18px;right:22px;background:transparent;border:none;color:var(--ink);font-size:30px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- Decorative liquid background -->
+<div class="bg" aria-hidden="true"></div>
+<div class="liquid" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+</div>
+
+<!-- Nav -->
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-name">STANLEY<small>laser atelier</small></div>
+    </a>
+    <nav class="links">
+      <a href="#customize">Customize</a>
+      <a href="#collection">Collection</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-gold" href="#customize">Engrave Yours</a>
+      <button class="menu-toggle" id="menuBtn" aria-label="Open menu">≡</button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close" id="menuClose" aria-label="Close menu">×</button>
+  <a href="#customize">Customize</a>
+  <a href="#collection">Collection</a>
+  <a href="#process">Process</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,64 C240,120 480,16 720,48 C960,80 1200,128 1440,72 L1440,120 L0,120 Z"></path>
+  </svg>
+  <div class="container hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Personalized · Laser Engraved · Made to Last</span>
+      <h1>Carry your <span>signature</span><br/>in every sip.</h1>
+      <p>Authentic STANLEY tumblers — engraved with your name, monogram, or custom illustration using precision laser. A timeless companion, made unmistakably yours.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="#customize">Start Customizing</a>
+        <a class="btn btn-ghost" href="#collection">View Collection</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>40oz</b><span>Quencher H2.0</span></div>
+        <div><b>24h</b><span>Iced · Insulated</span></div>
+        <div><b>8+</b><span>Signature Colors</span></div>
+      </div>
+    </div>
+    <div class="hero-art reveal">
+      <div class="glow"></div>
+      <img src="IMG_1237.JPG" alt="STANLEY tumbler in matte black" />
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why STANLEY · Atelier</span>
+      <h2>Crafted heritage,<br/>engraved by you.</h2>
+      <p>More than a tumbler — an heirloom-grade vessel finished with a personal mark. We laser-engrave with surgical precision so your design lives as long as the steel does.</p>
+    </div>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="icn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L4 6v6c0 5 3.6 9.3 8 10 4.4-.7 8-5 8-10V6l-8-4z"/></svg>
+        </div>
+        <h3>Authentic Stanley</h3>
+        <p>Genuine Quencher H2.0 in 40oz — vacuum insulation, BPA-free interior, and the legendary lifetime build.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="icn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4"/></svg>
+        </div>
+        <h3>Precision Laser</h3>
+        <p>Fiber-laser engraving — fine lines, deep contrast, no fading. Names, dates, monograms, or your own artwork.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="icn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v6l4-4M12 22v-6l-4 4M2 12h6l-4-4M22 12h-6l4 4"/></svg>
+        </div>
+        <h3>Made to Order</h3>
+        <p>Each piece is reviewed, mocked, and confirmed with you before engraving. Zero generic — entirely yours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Customize -->
+<section class="customize" id="customize">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Design Studio</span>
+      <h2>Make it <em style="color:var(--gold-2);font-style:italic">yours</em>.</h2>
+      <p>Type your name, choose a color, or upload a drawing — preview live, then send the brief over WhatsApp to confirm.</p>
+    </div>
+
+    <div class="customize-wrap reveal">
+      <div class="preview">
+        <div class="cup-wrap" id="cupWrap">
+          <img class="cup" id="cupImg" src="IMG_1232.JPG" alt="Customizable Stanley tumbler" />
+          <img class="engrave-img" id="engraveImg" alt="Custom engraving" />
+          <div class="engrave" id="engraveText">
+            <div class="name" id="engraveName">YOUR NAME</div>
+            <div class="sub" id="engraveSub">est. 2025</div>
+          </div>
+        </div>
+        <div class="hint">Drag text or art directly on the cup to reposition</div>
+      </div>
+
+      <div class="form">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="text">Text</button>
+          <button class="tab" data-tab="art">Art</button>
+          <button class="tab" data-tab="cup">Cup</button>
+        </div>
+
+        <!-- TEXT PANEL -->
+        <div class="panel active" data-panel="text">
+          <div class="row">
+            <label for="cName">Name / Word</label>
+            <input id="cName" type="text" maxlength="22" placeholder="e.g. Hussam" />
+          </div>
+          <div class="row">
+            <label for="cSub">Tagline (optional)</label>
+            <input id="cSub" type="text" maxlength="26" placeholder="e.g. est. 2025 · or initials" />
+          </div>
+
+          <div class="row">
+            <label>Font</label>
+            <div class="font-grid" id="fontGrid">
+              <div class="font-opt active" data-f="'Cormorant Garamond',serif" style="font-family:'Cormorant Garamond',serif">Cormorant</div>
+              <div class="font-opt" data-f="'Playfair Display',serif" style="font-family:'Playfair Display',serif">Playfair</div>
+              <div class="font-opt" data-f="'Cinzel',serif" style="font-family:'Cinzel',serif">CINZEL</div>
+              <div class="font-opt" data-f="'Lora',serif" style="font-family:'Lora',serif">Lora</div>
+              <div class="font-opt" data-f="'Great Vibes',cursive" style="font-family:'Great Vibes',cursive;font-size:24px">Great Vibes</div>
+              <div class="font-opt" data-f="'Dancing Script',cursive" style="font-family:'Dancing Script',cursive;font-size:22px">Dancing</div>
+              <div class="font-opt" data-f="'Pacifico',cursive" style="font-family:'Pacifico',cursive;font-size:18px">Pacifico</div>
+              <div class="font-opt" data-f="'Bebas Neue',sans-serif" style="font-family:'Bebas Neue',sans-serif;letter-spacing:.1em">BEBAS NEUE</div>
+              <div class="font-opt" data-f="'Montserrat',sans-serif" style="font-family:'Montserrat',sans-serif;font-weight:800">Montserrat</div>
+              <div class="font-opt" data-f="'Inter',sans-serif" style="font-family:'Inter',sans-serif;font-weight:600">Inter</div>
+              <div class="font-opt" data-f="'Roboto Mono',monospace" style="font-family:'Roboto Mono',monospace">Roboto Mono</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <label>Style</label>
+            <div class="toggle-row">
+              <button type="button" class="toggle" data-style="bold">Bold</button>
+              <button type="button" class="toggle" data-style="italic">Italic</button>
+              <button type="button" class="toggle" data-style="upper">UPPERCASE</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="textSize">Text Size</label>
+            <span class="val" id="textSizeVal">28</span>
+          </div>
+          <input type="range" id="textSize" min="12" max="64" value="28" />
+
+          <div class="slider-row">
+            <label for="textRot">Rotation</label>
+            <span class="val" id="textRotVal">0°</span>
+          </div>
+          <input type="range" id="textRot" min="-45" max="45" value="0" />
+
+          <div class="row">
+            <label>Position (drag on cup, or nudge)</label>
+            <div class="nudge" data-target="text">
+              <button class="empty"></button>
+              <button data-dir="up">↑</button>
+              <button class="empty"></button>
+              <button data-dir="left">←</button>
+              <button class="center" data-dir="reset">CENTER</button>
+              <button data-dir="right">→</button>
+              <button class="empty"></button>
+              <button data-dir="down">↓</button>
+              <button class="empty"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ART PANEL -->
+        <div class="panel" data-panel="art">
+          <div class="row">
+            <label>Upload Drawing (PNG / JPG / SVG)</label>
+            <label class="upload" for="cFile">
+              <span id="uploadLabel">Click to upload — line art works best</span>
+              <span class="file-name" id="fileName"></span>
+              <input id="cFile" type="file" accept="image/*" />
+            </label>
+          </div>
+
+          <div class="slider-row">
+            <label for="artSize">Art Size</label>
+            <span class="val" id="artSizeVal">38%</span>
+          </div>
+          <input type="range" id="artSize" min="15" max="80" value="38" />
+
+          <div class="slider-row">
+            <label for="artRot">Rotation</label>
+            <span class="val" id="artRotVal">0°</span>
+          </div>
+          <input type="range" id="artRot" min="-180" max="180" value="0" />
+
+          <div class="slider-row">
+            <label for="artOpacity">Opacity</label>
+            <span class="val" id="artOpacityVal">78%</span>
+          </div>
+          <input type="range" id="artOpacity" min="20" max="100" value="78" />
+
+          <div class="row">
+            <label>Position (drag on cup, or nudge)</label>
+            <div class="nudge" data-target="art">
+              <button class="empty"></button>
+              <button data-dir="up">↑</button>
+              <button class="empty"></button>
+              <button data-dir="left">←</button>
+              <button class="center" data-dir="reset">CENTER</button>
+              <button data-dir="right">→</button>
+              <button class="empty"></button>
+              <button data-dir="down">↓</button>
+              <button class="empty"></button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-ghost" id="removeArt" style="align-self:flex-start;font-size:12px;padding:10px 18px">Remove Art</button>
+        </div>
+
+        <!-- CUP PANEL -->
+        <div class="panel" data-panel="cup">
+          <div class="row">
+            <label>Color</label>
+            <div class="swatches" id="swatches">
+              <div class="sw active" data-c="cream"  data-img="IMG_1232.JPG" title="Cream"></div>
+              <div class="sw" data-c="black"  data-img="IMG_1237.JPG" title="Matte Black"></div>
+              <div class="sw" data-c="sage"   data-img="IMG_1240.JPG" title="Sage"></div>
+              <div class="sw" data-c="lilac"  data-img="IMG_1234.JPG" title="Lilac"></div>
+              <div class="sw" data-c="pink"   data-img="IMG_1245.JPG" title="Rose"></div>
+              <div class="sw" data-c="lblue"  data-img="IMG_1244.JPG" title="Sky"></div>
+              <div class="sw" data-c="navy"   data-img="IMG_1247.JPG" title="Midnight"></div>
+              <div class="sw" data-c="frost"  data-img="IMG_1249.JPG" title="Frost"></div>
+            </div>
+          </div>
+          <p style="font-size:12px;margin:0;color:var(--muted)">Each finish is the original Stanley factory color. The laser etches softly through to a metallic tone underneath.</p>
+        </div>
+
+        <div class="form-actions" style="margin-top:8px">
+          <a id="waBtn" class="btn btn-wa" href="#" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.6 11.6 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2 .6 4 1.6 5.8L0 24l6.6-1.7a11.7 11.7 0 0 0 5.5 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.3-6.1-3.5-8.4ZM12.1 21.5h-.1a9.6 9.6 0 0 1-4.9-1.3l-.4-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 0 1-1.5-5.1c0-5.4 4.4-9.7 9.8-9.7 2.6 0 5 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.7-9.6 9.7Zm5.5-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6a9.4 9.4 0 0 1-1.7-2.2c-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4s-1 .9-1 2.3c0 1.4 1 2.7 1.2 2.9.2.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/></svg>
+            Send via WhatsApp
+          </a>
+          <a class="btn btn-ghost" href="#process">How it works →</a>
+        </div>
+        <p style="font-size:12px;margin:0;color:var(--muted)">A live mockup will be confirmed before engraving begins. Lead time 3–5 business days.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Collection -->
+<section id="collection">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">The Collection</span>
+      <h2>Eight signature finishes.</h2>
+      <p>Each color is the original Stanley factory finish — the engraving etches through to a soft metallic tone underneath, creating a tactile, refined contrast.</p>
+    </div>
+    <div class="gallery">
+      <div class="card reveal" data-color="cream"  data-img="IMG_1232.JPG"><div class="img"><img src="IMG_1232.JPG" alt="Cream"/></div><div class="meta"><b>Cream</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="black"  data-img="IMG_1237.JPG"><div class="img"><img src="IMG_1237.JPG" alt="Matte Black"/></div><div class="meta"><b>Matte Black</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="sage"   data-img="IMG_1240.JPG"><div class="img"><img src="IMG_1240.JPG" alt="Sage"/></div><div class="meta"><b>Sage</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="lilac"  data-img="IMG_1234.JPG"><div class="img"><img src="IMG_1234.JPG" alt="Lilac"/></div><div class="meta"><b>Lilac</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="pink"   data-img="IMG_1245.JPG"><div class="img"><img src="IMG_1245.JPG" alt="Rose"/></div><div class="meta"><b>Rose</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="lblue"  data-img="IMG_1244.JPG"><div class="img"><img src="IMG_1244.JPG" alt="Sky"/></div><div class="meta"><b>Sky</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="navy"   data-img="IMG_1247.JPG"><div class="img"><img src="IMG_1247.JPG" alt="Midnight"/></div><div class="meta"><b>Midnight</b><span>Quencher 40oz</span></div></div>
+      <div class="card reveal" data-color="frost"  data-img="IMG_1249.JPG"><div class="img"><img src="IMG_1249.JPG" alt="Frost"/></div><div class="meta"><b>Frost</b><span>Quencher 40oz</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section id="process">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">From Idea to Engraving</span>
+      <h2>Four quiet steps.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="num">01</div><h3>Choose Color</h3><p>Pick from eight Stanley finishes — or ask about limited drops.</p></div>
+      <div class="step reveal"><div class="num">02</div><h3>Design</h3><p>Type your name, monogram, or upload a sketch. We'll refine the artwork for laser.</p></div>
+      <div class="step reveal"><div class="num">03</div><h3>Confirm</h3><p>Receive a digital mockup via WhatsApp. Approve before we begin engraving.</p></div>
+      <div class="step reveal"><div class="num">04</div><h3>Receive</h3><p>Hand-finished and shipped within 3–5 business days. Built to outlive trends.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / Contact -->
+<section id="contact">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <span class="eyebrow">Inquire Now</span>
+      <h2 style="margin-top:14px">Ready to make it <span>unmistakably yours?</span></h2>
+      <p>Send us your idea on WhatsApp — we'll reply with a quote, a digital proof, and the next available production slot.</p>
+      <div class="btn-row">
+        <a id="waBtn2" class="btn btn-wa" href="#" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.6 11.6 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2 .6 4 1.6 5.8L0 24l6.6-1.7a11.7 11.7 0 0 0 5.5 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.3-6.1-3.5-8.4ZM12.1 21.5h-.1a9.6 9.6 0 0 1-4.9-1.3l-.4-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 0 1-1.5-5.1c0-5.4 4.4-9.7 9.8-9.7 2.6 0 5 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.7-9.6 9.7Zm5.5-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6a9.4 9.4 0 0 1-1.7-2.2c-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4s-1 .9-1 2.3c0 1.4 1 2.7 1.2 2.9.2.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/></svg>
+          Chat on WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="#customize">Open Design Studio</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <div>© <span id="yr"></span> STANLEY · Laser Atelier — All rights reserved.</div>
+    <div><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<a id="fab" class="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.6 11.6 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2 .6 4 1.6 5.8L0 24l6.6-1.7a11.7 11.7 0 0 0 5.5 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.1-1.3-6.1-3.5-8.4ZM12.1 21.5h-.1a9.6 9.6 0 0 1-4.9-1.3l-.4-.2-3.9 1 1-3.8-.2-.4a9.7 9.7 0 0 1-1.5-5.1c0-5.4 4.4-9.7 9.8-9.7 2.6 0 5 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.7-9.6 9.7Zm5.5-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.6a9.4 9.4 0 0 1-1.7-2.2c-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.7-1.7c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4s-1 .9-1 2.3c0 1.4 1 2.7 1.2 2.9.2.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.3Z"/></svg>
+</a>
+
+<script>
+  // ---- WhatsApp number (international, no +) ----
+  const WA_NUMBER = "971565632686";
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Mobile menu
+  const menu = document.getElementById('mobileMenu');
+  document.getElementById('menuBtn').onclick = () => menu.classList.add('open');
+  document.getElementById('menuClose').onclick = () => menu.classList.remove('open');
+  menu.querySelectorAll('a').forEach(a => a.onclick = () => menu.classList.remove('open'));
+
+  // ---- Customizer state ----
+  const state = {
+    color:'cream', img:'IMG_1232.JPG',
+    name:'', sub:'',
+    font:"'Cormorant Garamond',serif", fontLabel:'Cormorant',
+    bold:false, italic:false, upper:false,
+    textSize:28, textRot:0,
+    textX:50, textY:46,        // % within cup-wrap
+    upload:null,
+    artSize:38, artRot:0, artOpacity:78,
+    artX:50, artY:46,
+  };
+
+  const $ = id => document.getElementById(id);
+  const cupImg = $('cupImg');
+  const engraveText = $('engraveText');
+  const engraveName = $('engraveName');
+  const engraveSub  = $('engraveSub');
+  const engraveImg  = $('engraveImg');
+  const cupWrap     = $('cupWrap');
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelector('.panel[data-panel="'+t.dataset.tab+'"]').classList.add('active');
+    });
+  });
+
+  // ---- Color tone for engraving ----
+  const tone = {
+    cream:'rgba(120,90,55,.6)',
+    black:'rgba(225,225,225,.78)',
+    sage:'rgba(40,70,55,.65)',
+    lilac:'rgba(90,50,90,.6)',
+    pink:'rgba(140,80,90,.6)',
+    lblue:'rgba(35,70,140,.65)',
+    navy:'rgba(185,215,240,.78)',
+    frost:'rgba(70,90,120,.6)'
+  };
+  function applyTone(){ engraveText.style.color = tone[state.color] || 'rgba(40,30,15,.6)'; }
+
+  // ---- Render ----
+  function renderText(){
+    const txt = state.name || 'YOUR NAME';
+    engraveName.textContent = state.upper ? txt.toUpperCase() : txt;
+    const sub = state.sub || (state.name ? '' : 'est. 2025');
+    engraveSub.textContent = state.upper ? sub.toUpperCase() : sub;
+    engraveSub.style.display = sub ? 'block' : 'none';
+
+    engraveText.style.fontFamily = state.font;
+    engraveName.style.fontSize = state.textSize + 'px';
+    engraveSub.style.fontSize  = Math.max(9, Math.round(state.textSize * 0.4)) + 'px';
+    engraveText.style.fontWeight = state.bold ? '700' : '500';
+    engraveText.style.fontStyle  = state.italic ? 'italic' : 'normal';
+    engraveText.style.left = state.textX + '%';
+    engraveText.style.top  = state.textY + '%';
+    engraveText.style.transform = 'translate(-50%,-50%) rotate(' + state.textRot + 'deg)';
+  }
+  function renderArt(){
+    engraveImg.style.width = state.artSize + '%';
+    engraveImg.style.opacity = (state.artOpacity/100);
+    engraveImg.style.left = state.artX + '%';
+    engraveImg.style.top  = state.artY + '%';
+    engraveImg.style.transform = 'translate(-50%,-50%) rotate(' + state.artRot + 'deg)';
+  }
+  function renderAll(){ renderText(); renderArt(); applyTone(); refreshWA(); }
+
+  // Slider helper (track fill + value display + state)
+  function bindSlider(id, valId, key, suffix){
+    const el = $(id), out = $(valId);
+    function update(){
+      const v = +el.value;
+      state[key] = v;
+      out.textContent = suffix ? v + suffix : v;
+      const min = +el.min, max = +el.max;
+      el.style.setProperty('--p', (((v-min)/(max-min))*100)+'%');
+      renderAll();
+    }
+    el.addEventListener('input', update);
+    update();
+  }
+  bindSlider('textSize','textSizeVal','textSize','');
+  bindSlider('textRot','textRotVal','textRot','°');
+  bindSlider('artSize','artSizeVal','artSize','%');
+  bindSlider('artRot','artRotVal','artRot','°');
+  bindSlider('artOpacity','artOpacityVal','artOpacity','%');
+
+  // Inputs
+  $('cName').addEventListener('input', e => { state.name = e.target.value; renderAll(); });
+  $('cSub').addEventListener('input',  e => { state.sub  = e.target.value; renderAll(); });
+
+  // Font picker
+  document.querySelectorAll('.font-opt').forEach(f => {
+    f.addEventListener('click', () => {
+      document.querySelectorAll('.font-opt').forEach(x => x.classList.remove('active'));
+      f.classList.add('active');
+      state.font = f.dataset.f;
+      state.fontLabel = f.textContent.trim();
+      renderAll();
+    });
+  });
+
+  // Style toggles
+  document.querySelectorAll('.toggle').forEach(b => {
+    b.addEventListener('click', () => {
+      b.classList.toggle('active');
+      state[b.dataset.style] = b.classList.contains('active');
+      renderAll();
+    });
+  });
+
+  // Swatches
+  document.querySelectorAll('.sw').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.sw').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      state.color = sw.dataset.c;
+      state.img = sw.dataset.img;
+      cupImg.src = state.img;
+      renderAll();
+    });
+  });
+
+  // Upload
+  $('cFile').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if(!f) return;
+    state.upload = f.name;
+    $('fileName').textContent = f.name;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      engraveImg.src = ev.target.result;
+      engraveImg.style.display = 'block';
+      renderAll();
+    };
+    reader.readAsDataURL(f);
+  });
+  $('removeArt').addEventListener('click', () => {
+    engraveImg.style.display = 'none';
+    engraveImg.src = '';
+    state.upload = null;
+    $('fileName').textContent = '';
+    $('cFile').value = '';
+    renderAll();
+  });
+
+  // Nudge pads
+  document.querySelectorAll('.nudge').forEach(pad => {
+    const target = pad.dataset.target; // 'text' or 'art'
+    pad.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const dir = b.dataset.dir; if(!dir) return;
+        const xKey = target === 'text' ? 'textX' : 'artX';
+        const yKey = target === 'text' ? 'textY' : 'artY';
+        const step = 2;
+        if(dir === 'reset'){ state[xKey] = 50; state[yKey] = 46; }
+        if(dir === 'left')  state[xKey] = Math.max(10, state[xKey]-step);
+        if(dir === 'right') state[xKey] = Math.min(90, state[xKey]+step);
+        if(dir === 'up')    state[yKey] = Math.max(10, state[yKey]-step);
+        if(dir === 'down')  state[yKey] = Math.min(90, state[yKey]+step);
+        renderAll();
+      });
+    });
+  });
+
+  // ---- Drag on cup (text + art) ----
+  function makeDraggable(el, xKey, yKey){
+    let dragging = false, startX, startY, startPxX, startPxY, rect;
+    const onDown = e => {
+      e.preventDefault();
+      dragging = true;
+      el.classList.add('editing');
+      rect = cupWrap.getBoundingClientRect();
+      const p = e.touches ? e.touches[0] : e;
+      startX = p.clientX; startY = p.clientY;
+      startPxX = (state[xKey]/100) * rect.width;
+      startPxY = (state[yKey]/100) * rect.height;
+    };
+    const onMove = e => {
+      if(!dragging) return;
+      const p = e.touches ? e.touches[0] : e;
+      const dx = p.clientX - startX;
+      const dy = p.clientY - startY;
+      const newX = ((startPxX + dx) / rect.width) * 100;
+      const newY = ((startPxY + dy) / rect.height) * 100;
+      state[xKey] = Math.max(5, Math.min(95, newX));
+      state[yKey] = Math.max(5, Math.min(95, newY));
+      renderAll();
+    };
+    const onUp = () => { dragging = false; el.classList.remove('editing'); };
+    el.addEventListener('mousedown', onDown);
+    el.addEventListener('touchstart', onDown, {passive:false});
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, {passive:false});
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+  }
+  makeDraggable(engraveText, 'textX', 'textY');
+  makeDraggable(engraveImg,  'artX',  'artY');
+
+  // Color cards jump to studio
+  document.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', () => {
+      const color = c.dataset.color;
+      const sw = document.querySelector('.sw[data-c="'+color+'"]');
+      if(sw){ sw.click(); document.getElementById('customize').scrollIntoView({behavior:'smooth'}); }
+    });
+  });
+
+  // WhatsApp link
+  function buildWA(){
+    const styles = [];
+    if(state.bold) styles.push('bold');
+    if(state.italic) styles.push('italic');
+    if(state.upper) styles.push('uppercase');
+    const lines = [
+      'Hi STANLEY Atelier — I would like to customize a tumbler:',
+      '• Color: ' + state.color,
+      '• Name / Word: ' + (state.name || '(not set)'),
+      '• Tagline: ' + (state.sub || '(not set)'),
+      '• Font: ' + state.fontLabel + (styles.length ? ' (' + styles.join(', ') + ')' : ''),
+      '• Text size: ' + state.textSize + ' · rotation: ' + state.textRot + '°',
+      '• Text position: x ' + Math.round(state.textX) + '% · y ' + Math.round(state.textY) + '%',
+      '• Drawing upload: ' + (state.upload || 'none'),
+    ];
+    if(state.upload){
+      lines.push('• Art size: ' + state.artSize + '% · rotation: ' + state.artRot + '° · opacity: ' + state.artOpacity + '%');
+      lines.push('• Art position: x ' + Math.round(state.artX) + '% · y ' + Math.round(state.artY) + '%');
+    }
+    lines.push('', 'Please send me a digital mockup and quote.');
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  function refreshWA(){
+    const url = buildWA();
+    $('waBtn').href  = url;
+    $('waBtn2').href = url;
+    $('fab').href    = url;
+  }
+
+  renderAll();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
